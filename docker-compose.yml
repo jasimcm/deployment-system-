@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  gws-deployment-api:
+    build: .
+    container_name: gws-deployment-system
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - CLOUD_PROVIDER=${CLOUD_PROVIDER:-digitalocean}
+      - CLOUD_API_KEY=${CLOUD_API_KEY}
+      - DO_API_TOKEN=${DO_API_TOKEN}
+      - LINODE_API_TOKEN=${LINODE_API_TOKEN}
+      - VULTR_API_KEY=${VULTR_API_KEY}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+    volumes:
+      - deployment-data:/app/data
+      - ./logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - gws-network
+
+  # Optional: Add a monitoring service
+  # watchtower:
+  #   image: containrrr/watchtower
+  #   container_name: watchtower
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #   command: --interval 300 gws-deployment-system
+  #   networks:
+  #     - gws-network
+
+volumes:
+  deployment-data:
+    driver: local
+
+networks:
+  gws-network:
+    driver: bridge
